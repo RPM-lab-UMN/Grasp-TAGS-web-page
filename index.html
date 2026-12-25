@@ -241,7 +241,7 @@
         </figcaption>
       </figure>
 
-      <div class="qualitative-video-comparisons" aria-labelledby="video-comparisons-title">
+      <div id="simulation-rollouts" class="qualitative-video-comparisons" aria-labelledby="video-comparisons-title">
         <h4 id="video-comparisons-title" class="title is-5 has-text-centered">Interactive Rollout Comparisons</h4>
         <p class="has-text-centered">
           Choose an object and target object pose to compare Grasp-TAGS with random grasp selection and the fixed single-grasp policies. Each grid contains all available methods for the same evaluation setting.
@@ -283,6 +283,41 @@
           <p class="has-text-centered">Enable JavaScript to select and view the rollout comparisons.</p>
         </noscript>
       </div>
+
+      <section id="real-world-deployment" class="qualitative-video-comparisons" aria-labelledby="real-world-deployment-title">
+        <h3 id="real-world-deployment-title" class="title is-4 has-text-centered">Real-World Deployment</h3>
+        <p class="has-text-centered">The green overlay marks the target object pose for each Spot rollout.</p>
+
+        <div class="qualitative-video-controls">
+          <div class="video-filter">
+            <span class="video-filter-label">Object</span>
+            <div class="video-filter-options" role="group" aria-label="Choose a real-world object">
+              <button class="video-filter-button is-active" type="button" data-video-object="chair-lab-demo" aria-pressed="true">Chair 1</button>
+              <button class="video-filter-button" type="button" data-video-object="chair-lab-2-demo" aria-pressed="false">Chair 2</button>
+              <button class="video-filter-button" type="button" data-video-object="bucket-demo" aria-pressed="false">Bucket</button>
+              <button class="video-filter-button" type="button" data-video-object="walker-demo" aria-pressed="false">Walker</button>
+            </div>
+          </div>
+          <div class="video-filter">
+            <span class="video-filter-label">Target Object Pose</span>
+            <div class="video-filter-options" role="group" aria-label="Choose a target object pose">
+              <button class="video-filter-button is-active" type="button" data-video-target-set="01" aria-pressed="true">Pose 1</button>
+              <button class="video-filter-button" type="button" data-video-target-set="02" aria-pressed="false">Pose 2</button>
+              <button class="video-filter-button" type="button" data-video-target-set="03" aria-pressed="false">Pose 3</button>
+              <button class="video-filter-button" type="button" data-video-target-set="04" aria-pressed="false">Pose 4</button>
+              <button class="video-filter-button" type="button" data-video-target-set="05" aria-pressed="false">Pose 5</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="qualitative-video-selection" aria-live="polite"></p>
+        <div class="qualitative-video-row" role="region" aria-label="Selected real-world rollouts" tabindex="0">
+          <div class="qualitative-video-grid"></div>
+        </div>
+        <noscript>
+          <p class="has-text-centered">Enable JavaScript to select and view the real-world rollouts.</p>
+        </noscript>
+      </section>
 
       <div class="columns is-centered">
         <div class="column is-four-fifths">
@@ -640,7 +675,7 @@
           <h2 class="title is-3">Conclusion</h2>
           <div class="content has-text-justified">
             <p>
-              Grasp-TAGS is a task-aware grasp-selection framework for prehensile, goal-conditioned large-object loco-manipulation. By training one unified manipulation policy across multiple initial grasp configurations, its learned critic captures the long-horizon utility of different grasps. Distilling these values into a lightweight grasp-utility network enables the robot to select a suitable grasp before physical interaction without explicitly estimating privileged object properties. Our simulation results show improved rearrangement success over fixed and randomly selected grasp configurations; future work will extend evaluation to additional household objects and real-world deployment on the SPOT platform.
+              Grasp-TAGS is a task-aware grasp-selection framework for prehensile, goal-conditioned large-object loco-manipulation. By training one unified manipulation policy across multiple initial grasp configurations, its learned critic captures the long-horizon utility of different grasps. Distilling these values into a lightweight grasp-utility network enables the robot to select a suitable grasp before physical interaction without explicitly estimating privileged object properties. Our simulation results show improved rearrangement success over fixed and randomly selected grasp configurations. The real-world demos show Spot rearranging two chairs, a bucket, and a walker toward target poses. Future work will extend evaluation to additional household objects.
             </p>
           </div>
         </div>

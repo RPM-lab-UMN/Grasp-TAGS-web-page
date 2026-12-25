@@ -80,6 +80,10 @@ body {
   max-width: 1200px;
 }
 
+#real-world-deployment {
+  max-width: 850px;
+}
+
 .qualitative-video-comparisons > p {
   margin: 0.75rem auto 1.5rem;
   max-width: 850px;

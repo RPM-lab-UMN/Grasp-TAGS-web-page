@@ -1,8 +1,8 @@
 (() => {
   "use strict";
 
-  const videoDirectory = "media/results/synthetic_data/videos";
-  const catalog = {
+  const simulationVideoDirectory = "media/results/synthetic_data/videos";
+  const simulationCatalog = {
     "bucket-1": {
       label: "Bucket 1",
       fixedGraspCount: 2,
@@ -60,25 +60,69 @@
     },
   };
 
-  const state = { object: "chair-1", targetSet: "01" };
+  const realWorldVideoDirectory = "media/results/real-world";
+  // Grasp labels come from the gripper's contact point in each clip, with left defined from the seated position.
+  const realWorldCatalog = {
+    "chair-lab-demo": {
+      label: "Chair 1",
+      grasps: {
+        pose1: "Backrest",
+        pose2: "Left armrest",
+        pose3: "Backrest",
+        pose4: "Left armrest",
+        pose5: "Backrest",
+      },
+    },
+    "chair-lab-2-demo": {
+      label: "Chair 2",
+      grasps: {
+        pose1: "Backrest",
+        pose1_2: "Backrest",
+        pose2: "Backrest",
+        pose3: "Left armrest",
+        pose4: "Left armrest",
+        pose5: "Backrest",
+      },
+    },
+    "bucket-demo": {
+      label: "Bucket",
+      grasps: {
+        pose1: "Short edge",
+        pose2: "Short edge",
+        pose3: "Long edge",
+        pose4: "Short edge",
+        pose5: "Short edge",
+      },
+    },
+    "walker-demo": {
+      label: "Walker",
+      grasps: {
+        pose1: "Front crossbar",
+        pose2: "Front crossbar",
+        pose3: "Front crossbar",
+        pose4: "Front crossbar",
+        pose5: "Front crossbar",
+      },
+    },
+  };
 
-  function videoPath(object, targetSet, rollout, method, pose) {
-    return `${videoDirectory}/target-set-${targetSet}-${object}-rollout-${rollout}-${method}-pose-${pose}.mp4`;
+  function simulationVideoPath(object, targetSet, rollout, method, pose) {
+    return `${simulationVideoDirectory}/target-set-${targetSet}-${object}-rollout-${rollout}-${method}-pose-${pose}.mp4`;
   }
 
-  function methodCards(object, targetSet) {
-    const item = catalog[object];
+  function simulationCards(object, targetSet) {
+    const item = simulationCatalog[object];
     const [rankedPose, randomPose] = item.poses[targetSet];
     const cards = [
       {
         label: "Grasp-TAGS (Ours)",
         pose: rankedPose,
-        source: videoPath(object, targetSet, "00", "grasp_ranking-ranked", rankedPose),
+        source: simulationVideoPath(object, targetSet, "00", "grasp_ranking-ranked", rankedPose),
       },
       {
         label: "PPO_g + Random",
         pose: randomPose,
-        source: videoPath(object, targetSet, "01", "grasp_ranking-random", randomPose),
+        source: simulationVideoPath(object, targetSet, "01", "grasp_ranking-random", randomPose),
       },
     ];
 
@@ -86,30 +130,43 @@
       cards.push({
         label: `PPO_i (g${pose + 1})`,
         pose,
-        source: videoPath(object, targetSet, String(pose + 2).padStart(2, "0"), `ppo${pose}-fixed`, pose),
+        source: simulationVideoPath(object, targetSet, String(pose + 2).padStart(2, "0"), `ppo${pose}-fixed`, pose),
       });
     }
 
     return cards;
   }
 
-  function setButtonState(selector, attribute, value) {
-    document.querySelectorAll(selector).forEach((button) => {
-      const selected = button.dataset[attribute] === value;
-      button.classList.toggle("is-active", selected);
-      button.setAttribute("aria-pressed", String(selected));
+  function realWorldCards(object, targetSet) {
+    const demo = realWorldCatalog[object];
+    const targetPose = Number(targetSet);
+    const hasTwoTrials = object === "chair-lab-2-demo" && targetPose === 1;
+    const clips = hasTwoTrials ? ["pose1", "pose1_2"] : [`pose${targetPose}`];
+    const selection = `${demo.label}, Target Object Pose ${targetPose}`;
+
+    return clips.map((clip, index) => {
+      const grasp = `${demo.grasps[clip]} grasp`;
+      const caption = hasTwoTrials ? `Trial ${index + 1} · ${grasp}` : grasp;
+      return {
+        label: `${selection}, ${caption}`,
+        caption,
+        source: `${realWorldVideoDirectory}/${object}/${clip}-goal-overlay.mp4`,
+      };
     });
   }
 
-  function createVideoCard(card) {
+  function createVideoCard({ label, pose, source, caption = label }) {
     const figure = document.createElement("figure");
     figure.className = "qualitative-video-card";
 
-    const title = document.createElement("figcaption");
-    title.className = "qualitative-video-card-title";
-    title.textContent = card.label;
-    figure.append(title);
+    if (caption) {
+      const title = document.createElement("figcaption");
+      title.className = "qualitative-video-card-title";
+      title.textContent = caption;
+      figure.append(title);
+    }
 
+    const grasp = pose === undefined ? null : `g${pose + 1}`;
     const video = document.createElement("video");
     video.autoplay = true;
     video.controls = true;
@@ -118,57 +175,64 @@
     video.muted = true;
     video.playsInline = true;
     video.preload = "auto";
-    video.setAttribute("aria-label", `${card.label}, selected grasp g${card.pose + 1}`);
+    video.setAttribute("aria-label", grasp ? `${label}, selected grasp ${grasp}` : label);
 
-    const source = document.createElement("source");
-    source.src = card.source;
-    source.type = "video/mp4";
-    video.append(source);
+    const videoSource = document.createElement("source");
+    videoSource.src = source;
+    videoSource.type = "video/mp4";
+    video.append(videoSource);
     figure.append(video);
 
-    const pose = document.createElement("p");
-    pose.className = "qualitative-video-card-meta";
-    pose.textContent = `Executed grasp: g${card.pose + 1}`;
-    figure.append(pose);
+    if (grasp) {
+      const meta = document.createElement("p");
+      meta.className = "qualitative-video-card-meta";
+      meta.textContent = `Executed grasp: ${grasp}`;
+      figure.append(meta);
+    }
 
     return figure;
   }
 
-  function renderVideoRow() {
-    const grid = document.getElementById("qualitative-video-grid");
-    const selection = document.getElementById("qualitative-video-selection");
-    const item = catalog[state.object];
-    const cards = methodCards(state.object, state.targetSet);
-
-    grid.replaceChildren(...cards.map(createVideoCard));
-    grid.style.setProperty("--video-columns", String(Math.min(cards.length, 3)));
-    selection.textContent = `Showing ${item.label}, Target Object Pose ${Number(state.targetSet)}.`;
+  function initializeVideoFilter(comparisons, selector, renderVideoRow) {
+    const buttons = comparisons.querySelectorAll(selector);
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        buttons.forEach((option) => {
+          const selected = option === button;
+          option.classList.toggle("is-active", selected);
+          option.setAttribute("aria-pressed", String(selected));
+        });
+        renderVideoRow();
+      });
+    });
   }
 
-  function initializeQualitativeVideos() {
-    const grid = document.getElementById("qualitative-video-grid");
-    if (!grid) {
+  function initializeVideoComparisons(id, catalog, cardsForSelection) {
+    const comparisons = document.getElementById(id);
+    if (!comparisons) {
       return;
     }
 
-    document.querySelectorAll("[data-video-object]").forEach((button) => {
-      button.addEventListener("click", () => {
-        state.object = button.dataset.videoObject;
-        setButtonState("[data-video-object]", "videoObject", state.object);
-        renderVideoRow();
-      });
-    });
+    const grid = comparisons.querySelector(".qualitative-video-grid");
+    const selection = comparisons.querySelector(".qualitative-video-selection");
 
-    document.querySelectorAll("[data-video-target-set]").forEach((button) => {
-      button.addEventListener("click", () => {
-        state.targetSet = button.dataset.videoTargetSet;
-        setButtonState("[data-video-target-set]", "videoTargetSet", state.targetSet);
-        renderVideoRow();
-      });
-    });
+    function renderVideoRow() {
+      const object = comparisons.querySelector('[data-video-object][aria-pressed="true"]').dataset.videoObject;
+      const targetSet = comparisons.querySelector('[data-video-target-set][aria-pressed="true"]').dataset.videoTargetSet;
+      const cards = cardsForSelection(object, targetSet);
 
+      grid.replaceChildren(...cards.map(createVideoCard));
+      grid.style.setProperty("--video-columns", String(Math.min(cards.length, 3)));
+      selection.textContent = `Showing ${catalog[object].label}, Target Object Pose ${Number(targetSet)}.`;
+    }
+
+    initializeVideoFilter(comparisons, "[data-video-object]", renderVideoRow);
+    initializeVideoFilter(comparisons, "[data-video-target-set]", renderVideoRow);
     renderVideoRow();
   }
 
-  document.addEventListener("DOMContentLoaded", initializeQualitativeVideos);
+  document.addEventListener("DOMContentLoaded", () => {
+    initializeVideoComparisons("simulation-rollouts", simulationCatalog, simulationCards);
+    initializeVideoComparisons("real-world-deployment", realWorldCatalog, realWorldCards);
+  });
 })();
