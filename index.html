@@ -44,6 +44,9 @@
                   <span>arXiv</span>
                 </a>
               </span>
+              <span class="link-block">
+                <a href="#grasp-sandbox" class="button is-normal is-rounded is-light">Try the sandbox</a>
+              </span>
             </div>
           </div>
         </div>
@@ -240,6 +243,47 @@
           Illustrative grasp-utility predictions for a target object pose (green mesh). Color indicates the relative utility estimated by Grasp-TAGS: green denotes higher predicted downstream utility and red denotes lower utility.
         </figcaption>
       </figure>
+
+      <section id="grasp-sandbox" class="grasp-sandbox" aria-labelledby="grasp-sandbox-title">
+        <h4 id="grasp-sandbox-title" class="title is-5">Grasp selection sandbox</h4>
+        <p id="grasp-sandbox-instructions">Drag the blue goal chair or use the sliders to see how the three grasps rank.</p>
+        <div class="grasp-sandbox-layout">
+          <div class="grasp-sandbox-view" role="group" aria-label="Chair and goal pose" aria-describedby="grasp-sandbox-instructions">
+            <canvas data-grid aria-hidden="true"></canvas>
+            <canvas data-scene aria-hidden="true"></canvas>
+            <canvas data-markers aria-hidden="true"></canvas>
+            <div data-drag-goal class="grasp-sandbox-drag-goal" hidden></div>
+            <div class="grasp-sandbox-legend">
+              <span><i class="grasp-sandbox-start-key"></i> Start</span>
+              <span><i class="grasp-sandbox-goal-key"></i> Goal</span>
+            </div>
+          </div>
+          <div class="grasp-sandbox-controls">
+            <fieldset data-controls disabled aria-label="Goal pose controls">
+              <div class="grasp-sandbox-slider">
+                <label for="sandbox-x">X</label><output for="sandbox-x" data-value="x">0.72 m</output>
+                <input id="sandbox-x" data-axis="x" type="range" min="-1" max="1" step="0.01" value="0.72">
+              </div>
+              <div class="grasp-sandbox-slider">
+                <label for="sandbox-y">Y</label><output for="sandbox-y" data-value="y">−0.60 m</output>
+                <input id="sandbox-y" data-axis="y" type="range" min="-1" max="1" step="0.01" value="-0.6">
+              </div>
+              <div class="grasp-sandbox-slider">
+                <label for="sandbox-yaw">Yaw</label><output for="sandbox-yaw" data-value="yaw">30°</output>
+                <input id="sandbox-yaw" data-axis="yaw" type="range" min="-90" max="90" step="1" value="30">
+              </div>
+              <button class="grasp-sandbox-reset" data-reset type="button">Reset goal</button>
+            </fieldset>
+            <div class="grasp-sandbox-scores">
+              <h5>Predicted return</h5>
+              <ul data-scores></ul>
+              <p>Green ranks highest, red lowest for this goal.</p>
+            </div>
+          </div>
+        </div>
+        <p id="grasp-sandbox-status" data-status role="status" class="grasp-sandbox-status">Loading chair model and ranker…</p>
+        <noscript><p>Enable JavaScript to use the grasp selection sandbox.</p></noscript>
+      </section>
 
       <div id="simulation-rollouts" class="qualitative-video-comparisons" aria-labelledby="video-comparisons-title">
         <h4 id="video-comparisons-title" class="title is-5 has-text-centered">Interactive Rollout Comparisons</h4>
@@ -696,5 +740,8 @@
       </div>
     </div>
   </footer>
+  <script defer src="./static/sandbox/chair-lab.js"></script>
+  <script defer src="./static/js/grasp-sandbox.js?v=4"
+          onerror="document.getElementById('grasp-sandbox-status').textContent = 'Could not load the grasp sandbox script. Check that static/js/grasp-sandbox.js is included with the page.'"></script>
 </body>
 </html>
